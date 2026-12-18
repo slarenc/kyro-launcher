@@ -1,0 +1,22 @@
+name: Attach verified KYRO 10.0.7 files
+on:
+  push:
+    branches: [publish/kyro-10.0.7]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and attach Windows binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: slarenc/kyro-launcher
+        run: |
+          set -eu
+          for file in KyroLauncher.exe KyroLauncherSetup.exe KyroLauncher.zip SHA256SUMS.txt; do
+            curl -fsSL "https://raw.githubusercontent.com/slarenc/kyro-launcher/ba22f012f5d75ab1320f9625a5368402bf1205f5/$file" -o "$file"
+          done
+          sha256sum -c SHA256SUMS.txt
+          gh release upload v10.0.7 KyroLauncher.exe
+          gh release upload v10.0.7 KyroLauncherSetup.exe KyroLauncher.zip SHA256SUMS.txt
